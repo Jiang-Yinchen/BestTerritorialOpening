@@ -36,7 +36,7 @@ class State:
 
     def ticks(self, attack = -1):
         if attack != -1:
-            self.dispatched = self.balance * attack // 100
+            self.dispatched += (self.balance - self.dispatched) * attack // 100
             self.attack_wait = 0
         if self.attack_wait != -1:
             if self.attack_wait == 0:
