@@ -31,8 +31,8 @@ class State:
         self.dispatched = 0
         self.tick = 0
         self.attack_wait = -1
-        self.tick10 = 0
-        self.tick100 = 0
+        self.tick10 = 1
+        self.tick100 = 1
 
     def ticks(self, attack = -1):
         if attack != -1:
