@@ -8,13 +8,13 @@ def dominates(a, b):
 @njit
 def test(config):
     s = State()
-    for i in range(500):
+    for i in range(50):
         attack = -1
         for j in range(5):
             t, r = config[j]
             if i == t:
                 attack = r
-        s.ticks(attack)
+        s.ticks10(attack)
     return s.balance, s.territory
 
 def add_res(front_set, res, cf):
@@ -27,7 +27,7 @@ def add_res(front_set, res, cf):
 def random_search(n, batch_size = 8):
     random.seed(42)
     def random_config():
-        return tuple([(random.randrange(i * 100, (i + 1) * 100), random.randrange(0, 100)) for i in range(5)])
+        return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) for i in range(5)])
 
     front_set = {}
     for _ in range(n):
@@ -40,11 +40,11 @@ def local_search(n, batch_size = 8, eps = 0.1):
     random.seed(42)
     def local_config(sample):
         c = random.randrange(5)
-        return tuple([(random.randrange(i * 100, (i + 1) * 100), random.randrange(0, 100)) if c == i else sample[i] for i in range(5)])
+        return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) if c == i else sample[i] for i in range(5)])
     def random_config():
-        return tuple([(random.randrange(i * 100, (i + 1) * 100), random.randrange(0, 100)) for i in range(5)])
+        return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) for i in range(5)])
 
-    front_set = {(0, 50): [(50, 50), (50, 150), (50, 250), (50, 350), (50, 450)]}
+    front_set = {(0, 50): [(50, 5), (50, 15), (50, 25), (50, 35), (50, 45)]}
     for _ in range(n):
         res = test(cf := random_config() if random.uniform(0, 1) < eps else local_config(random.choice(list(front_set.values()))))
         front_set = add_res(front_set, res, cf)
