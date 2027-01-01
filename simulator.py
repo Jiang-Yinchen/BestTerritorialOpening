@@ -9,6 +9,10 @@ def get_territory(depth):
 def get_perimeter(depth):
     return 4 * depth + 4
 
+@njit
+def get_attack_tick(territory):
+    return 4 if territory < 1000 else 3
+
 spec = [
     ('depth', uint16),
     ('territory', uint32),
@@ -40,8 +44,13 @@ class State:
 
     def ticks(self, attack = -1):
         if attack != -1:
+            self.balance -= int(self.balance * 0.01171875)
             self.dispatched += (self.balance - self.dispatched) * attack // 100
-            self.attack_wait = 0
+            self.attack_wait = get_attack_tick(self.territory)
+            self.depth -= 1
+        if self.dispatched <= 2 * self.perimeter:
+            self.dispatched = 0
+            self.attack_wait = -1
         if self.attack_wait != -1:
             if self.attack_wait == 0:
                 self.dispatched -= 2 * self.perimeter
@@ -49,11 +58,8 @@ class State:
                 self.depth += 1
                 self.perimeter = get_perimeter(self.depth)
                 self.territory = get_territory(self.depth)
-                self.attack_wait = 4 if self.territory < 1000 else 3
+                self.attack_wait = get_attack_tick(self.territory)
             self.attack_wait -= 1
-        if self.dispatched <= 0:
-            self.dispatched = 0
-            self.attack_wait = -1
         if self.tick10 == 10:
             available = self.balance - self.dispatched
             base = 0.07 - self.tick * 0.00003125
@@ -74,21 +80,23 @@ class State:
 
     def ticks10(self, attack = -1):
         if attack != -1:
+            self.balance -= int(self.balance * 0.01171875)
             self.dispatched += (self.balance - self.dispatched) * attack // 100
-            self.last_attack = 11
+            self.last_attack = 11 + get_attack_tick(self.territory)
+            self.depth -= 1
         if self.last_attack != -42:
             self.last_attack -= 10
             while self.last_attack <= 10:
+                if self.dispatched <= 2 * self.perimeter:
+                    self.dispatched = 0
+                    self.last_attack = -42
+                    break
                 self.dispatched -= 2 * self.perimeter
                 self.balance -= 2 * self.perimeter
                 self.depth += 1
                 self.perimeter = get_perimeter(self.depth)
                 self.territory = get_territory(self.depth)
-                self.last_attack += 4 if self.territory < 1000 else 3
-                if self.dispatched <= 0:
-                    self.dispatched = 0
-                    self.last_attack = -42
-                    break
+                self.last_attack += get_attack_tick(self.territory)
         self.tick += 9
         available = self.balance - self.dispatched
         base = 0.07 - self.tick * 0.00003125
