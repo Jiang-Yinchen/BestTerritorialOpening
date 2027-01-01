@@ -44,7 +44,7 @@ def local_search(n, batch_size = 8, eps = 0.1):
     def random_config():
         return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) for i in range(5)])
 
-    front_set = {(0, 50): [(50, 5), (50, 15), (50, 25), (50, 35), (50, 45)]}
+    front_set = {(0, 50): [(5, 50), (15, 50), (25, 50), (35, 50), (45, 50)]}
     for _ in range(n):
         res = test(cf := random_config() if random.uniform(0, 1) < eps else local_config(random.choice(list(front_set.values()))))
         front_set = add_res(front_set, res, cf)
