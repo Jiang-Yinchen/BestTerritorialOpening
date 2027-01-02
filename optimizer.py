@@ -24,25 +24,18 @@ def add_res(front_set, res, cf):
         front_set[res] = cf
     return front_set
 
-def random_search(n, batch_size = 8):
+def random_config():
+    return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) for i in range(5)])
+
+def random_search(n):
+    return local_search(n, eps=1.0)
+
+def local_config(sample):
+    c = random.randrange(5)
+    return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) if c == i else sample[i] for i in range(5)])
+
+def local_search(n, eps = 0.1):
     random.seed(42)
-    def random_config():
-        return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) for i in range(5)])
-
-    front_set = {}
-    for _ in range(n):
-        res = test(cf := random_config())
-        front_set = add_res(front_set, res, cf)
-
-    return front_set
-
-def local_search(n, batch_size = 8, eps = 0.1):
-    random.seed(42)
-    def local_config(sample):
-        c = random.randrange(5)
-        return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) if c == i else sample[i] for i in range(5)])
-    def random_config():
-        return tuple([(random.randrange(i * 10, (i + 1) * 10), random.randrange(0, 100)) for i in range(5)])
 
     front_set = {(0, 50): [(5, 50), (15, 50), (25, 50), (35, 50), (45, 50)]}
     for _ in range(n):
